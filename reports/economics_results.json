@@ -1,0 +1,19 @@
+{
+  "night_orders": 29343,
+  "night_contribution_margin": -714893.0512,
+  "orders_per_store_hour": 8.187220982142858,
+  "break_even_orders_per_store_hour": 12.535952069378304,
+  "additional_orders_per_store_hour": 4.348731087235446,
+  "break_even_fee_uplift_per_order": 24.363325195106157,
+  "break_even_aov_uplift": 110.74238725048254,
+  "best_city_hour": {
+    "city": "Bengaluru",
+    "hour_ist": 0,
+    "cm": 68112.8984
+  },
+  "worst_city_hour": {
+    "city": "Hyderabad",
+    "hour_ist": 3,
+    "cm": -104687.444
+  }
+}
