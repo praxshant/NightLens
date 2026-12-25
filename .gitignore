@@ -1,0 +1,8 @@
+# Local Codex configuration and skills
+.codex/
+
+# Local runtime and regenerated data products (raw dataset remains trackable)
+.venv/
+__pycache__/
+*.py[cod]
+data/processed/
