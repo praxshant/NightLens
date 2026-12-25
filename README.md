@@ -80,7 +80,7 @@ python -m unittest tests.test_metrics
 
 ## Streamlit Community Cloud
 
-After pushing this repository, create an app from the `main` branch and select `app/streamlit_app.py` as the entry point. Community Cloud installs `requirements.txt`; the first run builds the reproducible derived marts from `dataset/`. See [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for the final link checks.
+**Live dashboard:** [NightLens on Streamlit Community Cloud](https://nightlens-md6ydjvbrs9xjshhs6qjaa.streamlit.app/). It is public and searchable, deployed from `main` with `app/streamlit_app.py` as the entry point. The app uses Python 3.12 for compatibility with the pinned scientific packages. On a clean deployment, it builds the reproducible derived marts from `dataset/`. See [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for the final link checks.
 
 ## Data and scope notes
 
