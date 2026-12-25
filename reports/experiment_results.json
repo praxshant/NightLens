@@ -1,0 +1,178 @@
+{
+  "population": {
+    "all_assigned": 42000,
+    "eligible_preperiod_home_store": 26044,
+    "treated_eligible": 13190,
+    "control_eligible": 12854
+  },
+  "sample_ratio_test_p_value": 0.03790800592325412,
+  "balance_investigations": 0,
+  "primary_unadjusted_itt_post_cm_loaded": {
+    "treated_mean": 305.3235969618079,
+    "control_mean": 317.88990963698103,
+    "estimate": -12.566312675173151,
+    "ci_lower": -20.53110889833114,
+    "ci_upper": -4.60151645201516,
+    "p_value": 0.00198727307486484,
+    "n_treated": 13190,
+    "n_control": 12854
+  },
+  "primary_adjusted_itt_hc2": {
+    "estimate": -8.917153990909775,
+    "standard_error_hc2": 3.5711836983733916,
+    "ci_lower": -15.916545421898174,
+    "ci_upper": -1.9177625599213757,
+    "p_value": 0.012525802686001423,
+    "r_squared": 0.22880741523404857
+  },
+  "secondary": {
+    "night_orders": {
+      "treated_mean": 0.7474601971190296,
+      "control_mean": 0.653181888906177,
+      "estimate": 0.09427830821285255,
+      "ci_lower": 0.056805250091028575,
+      "ci_upper": 0.13175136633467652,
+      "p_value": 8.219188037715323e-07,
+      "n_treated": 13190,
+      "n_control": 12854
+    },
+    "day_orders": {
+      "treated_mean": 3.773009855951478,
+      "control_mean": 3.7819355842539286,
+      "estimate": -0.00892572830245042,
+      "ci_lower": -0.0835936071444506,
+      "ci_upper": 0.06574215053954977,
+      "p_value": 0.8147514834169644,
+      "n_treated": 13190,
+      "n_control": 12854
+    },
+    "total_orders": {
+      "treated_mean": 4.5204700530705075,
+      "control_mean": 4.435117473160106,
+      "estimate": 0.0853525799104018,
+      "ci_lower": 0.0017187117873338348,
+      "ci_upper": 0.16898644803346974,
+      "p_value": 0.04547446029530489,
+      "n_treated": 13190,
+      "n_control": 12854
+    }
+  },
+  "implementation_compliance": [
+    {
+      "treatment": false,
+      "orders": 8396,
+      "mean_delivery_fee": 25.0,
+      "zero_fee_share": 0.0
+    },
+    {
+      "treatment": true,
+      "orders": 9859,
+      "mean_delivery_fee": 0.0,
+      "zero_fee_share": 1.0
+    }
+  ],
+  "all_assigned_population": {
+    "n": 42000,
+    "treated": 21098,
+    "control": 20902,
+    "primary_unadjusted_itt_post_cm_loaded": {
+      "treated_mean": 304.8812735200609,
+      "control_mean": 313.4725573760288,
+      "estimate": -8.591283855967902,
+      "ci_lower": -14.744471930485673,
+      "ci_upper": -2.43809578145013,
+      "p_value": 0.006209530061180292,
+      "n_treated": 21098,
+      "n_control": 20902
+    },
+    "primary_adjusted_itt_hc2": {
+      "estimate": -7.229057902391955,
+      "standard_error_hc2": 2.7039740358450866,
+      "ci_lower": -12.528749627779742,
+      "ci_upper": -1.9293661770041686,
+      "p_value": 0.007506565695836464,
+      "r_squared": 0.25864892855908306
+    },
+    "secondary": {
+      "night_orders": {
+        "treated_mean": 0.74670584889563,
+        "control_mean": 0.6501291742416994,
+        "estimate": 0.0965766746539306,
+        "ci_lower": 0.06696001601422456,
+        "ci_upper": 0.12619333329363663,
+        "p_value": 1.6609750493178304e-10,
+        "n_treated": 21098,
+        "n_control": 20902
+      },
+      "day_orders": {
+        "treated_mean": 3.4539292823964356,
+        "control_mean": 3.421299397186872,
+        "estimate": 0.03262988520956345,
+        "ci_lower": -0.025977546949355508,
+        "ci_upper": 0.0912373173684824,
+        "p_value": 0.27517003059027645,
+        "n_treated": 21098,
+        "n_control": 20902
+      },
+      "total_orders": {
+        "treated_mean": 4.200635131292065,
+        "control_mean": 4.071428571428571,
+        "estimate": 0.12920655986349416,
+        "ci_lower": 0.06352837967175334,
+        "ci_upper": 0.19488474005523498,
+        "p_value": 0.0001154837292680884,
+        "n_treated": 21098,
+        "n_control": 20902
+      },
+      "night_conversion": {
+        "treated_mean": 0.21528106929566784,
+        "control_mean": 0.2117500717634676,
+        "estimate": 0.0035309975322002363,
+        "ci_lower": -0.004307462219869657,
+        "ci_upper": 0.01136945728427013,
+        "p_value": 0.37727803183045383,
+        "n_treated": 21098,
+        "n_control": 20902
+      },
+      "night_aov_ratio_delta": {
+        "treated_aov": 475.53594071346953,
+        "control_aov": 474.54272205460296,
+        "estimate": 0.9932186588665672,
+        "standard_error_delta": 2.6529464789988264,
+        "ci_lower": -4.206460892883479,
+        "ci_upper": 6.1928982106166135,
+        "p_value": 0.7081192214413489
+      }
+    },
+    "night_orders_outside_eligibility_proxy_share": 0.37787547285553624
+  },
+  "novelty": {
+    "week_1_itt": {
+      "week_start": "2026-09-28",
+      "week_number": 1,
+      "treated_mean": 0.10841546626231995,
+      "control_mean": 0.08121985374202582,
+      "estimate": 0.02719561252029412,
+      "ci_lower": 0.01858697528014236,
+      "ci_upper": 0.03580424976044588,
+      "p_value": 6.029839322827403e-10,
+      "n_treated": 13190,
+      "n_control": 12854
+    },
+    "week_8_itt": {
+      "week_start": "2026-11-16",
+      "week_number": 8,
+      "treated_mean": 0.08256254738438211,
+      "control_mean": 0.08355375758518749,
+      "estimate": -0.0009912102008053786,
+      "ci_lower": -0.00894402796021213,
+      "ci_upper": 0.006961607558601373,
+      "p_value": 0.8070049611080393,
+      "n_treated": 13190,
+      "n_control": 12854
+    },
+    "joint_treatment_by_week_wald_statistic": 31.355107818398114,
+    "joint_treatment_by_week_p_value": 5.346304244245421e-05
+  },
+  "decision": "remove_or_restrict"
+}

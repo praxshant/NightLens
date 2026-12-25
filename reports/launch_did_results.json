@@ -1,0 +1,12 @@
+{
+  "stores": 28,
+  "weeks": 16,
+  "did_cm_loaded_per_store_week": -4979.598800000013,
+  "cluster_ci_lower": -6879.157829155908,
+  "cluster_ci_upper": -3080.0397708441187,
+  "cluster_p_value": 2.777556514677703e-07,
+  "wild_cluster_bootstrap_p_value": 0.002,
+  "post_launch_night_cm": -714893.0512,
+  "post_launch_night_orders": 29343,
+  "night_decision": "not_viable_in_observed_window"
+}
