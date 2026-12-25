@@ -17,6 +17,7 @@ class TestNightLensMetrics(unittest.TestCase):
         cls.assignments = pd.read_csv(PROCESSED_DIR / "customer_experiment.csv")
         cls.experiment = json.loads((REPORTS_DIR / "experiment_results.json").read_text(encoding="utf-8"))
         cls.weekly_effects = pd.read_csv(REPORTS_DIR / "experiment_weekly_effects.csv")
+        cls.city_balance = pd.read_csv(REPORTS_DIR / "experiment_assignment_city_balance.csv")
 
     def test_known_cleaning_counts(self) -> None:
         self.assertEqual(self.audit["raw_order_rows"], 340249)
@@ -46,9 +47,29 @@ class TestNightLensMetrics(unittest.TestCase):
     def test_all_assigned_experiment_evidence_is_reproducible(self) -> None:
         all_assigned = self.experiment["all_assigned_population"]
         self.assertEqual(all_assigned["n"], 42000)
-        self.assertAlmostEqual(all_assigned["primary_adjusted_itt_hc2"]["estimate"], -7.2290579, places=5)
+        self.assertAlmostEqual(all_assigned["primary_adjusted_itt_hc2"]["estimate"], -7.4506748, places=5)
         self.assertAlmostEqual(all_assigned["secondary"]["night_conversion"]["estimate"], 0.0035310, places=5)
         self.assertAlmostEqual(all_assigned["secondary"]["night_aov_ratio_delta"]["estimate"], 0.9932187, places=5)
+
+    def test_assignment_ratio_diagnostics_cover_full_and_eligible_populations(self) -> None:
+        diagnostics = self.experiment["randomization_diagnostics"]
+        self.assertEqual((diagnostics["all_assigned"]["treated"], diagnostics["all_assigned"]["control"]), (21098, 20902))
+        self.assertAlmostEqual(diagnostics["all_assigned"]["srm_p_value"], 0.3413494, places=6)
+        self.assertEqual((diagnostics["eligible"]["treated"], diagnostics["eligible"]["control"]), (13190, 12854))
+        self.assertAlmostEqual(diagnostics["eligible"]["srm_p_value"], 0.0379080, places=6)
+        eligible_cities = self.city_balance.loc[self.city_balance["population"].eq("eligible")]
+        self.assertEqual(len(eligible_cities), 4)
+        self.assertTrue(eligible_cities["srm_p_value"].gt(0.05).all())
+        self.assertAlmostEqual(diagnostics["eligible"]["city_assignment_chi_square_p_value"], 0.6335639, places=6)
+
+    def test_adjusted_margin_and_novelty_inference_use_corrected_models(self) -> None:
+        primary = self.experiment["primary_adjusted_itt_hc2"]
+        self.assertIn("city fixed effects", primary["adjustment"])
+        self.assertLess(primary["ci_upper"], 0)
+        novelty = self.experiment["novelty"]
+        self.assertEqual(novelty["covariance"], "customer-clustered")
+        self.assertEqual(novelty["customer_clusters"], 26044)
+        self.assertLess(novelty["joint_treatment_by_week_p_value"], 0.001)
 
     def test_weekly_novelty_export_covers_full_eight_week_window(self) -> None:
         self.assertEqual(len(self.weekly_effects), 8)

@@ -151,6 +151,9 @@ def build_report() -> Path:
     event_contrast = pd.read_csv(REPORTS_DIR / "launch_event_contrast.csv")
     audit = json.loads((PROCESSED_DIR / "data_audit.json").read_text(encoding="utf-8"))
     experiment = json.loads((REPORTS_DIR / "experiment_results.json").read_text(encoding="utf-8"))
+    bonus_daytime = json.loads((REPORTS_DIR / "bonus_daytime.json").read_text(encoding="utf-8"))
+    bonus_forecast = json.loads((REPORTS_DIR / "bonus_forecast.json").read_text(encoding="utf-8"))
+    assignment_city_balance = pd.read_csv(REPORTS_DIR / "experiment_assignment_city_balance.csv")
     economics = json.loads((REPORTS_DIR / "economics_results.json").read_text(encoding="utf-8"))
     launch = json.loads((REPORTS_DIR / "launch_did_results.json").read_text(encoding="utf-8"))
 
@@ -192,6 +195,14 @@ def build_report() -> Path:
     all_adjusted = all_assigned["primary_adjusted_itt_hc2"]
     all_secondary = all_assigned["secondary"]
     novelty = experiment["novelty"]
+    randomization = experiment["randomization_diagnostics"]
+    eligible_city_balance = assignment_city_balance.loc[
+        assignment_city_balance["population"].eq("eligible")
+    ]
+    eligible_city_summary = "; ".join(
+        f"{row.city}: {int(row.treated):,} treated/{int(row.control):,} control (p={row.srm_p_value:.3f})"
+        for row in eligible_city_balance.itertuples()
+    )
     city_hour_pnl = store_hour.groupby(["city", "hour_ist"], as_index=False)["contribution_margin"].sum()
     city_pnl = city_hour_pnl.groupby("city", as_index=False)["contribution_margin"].sum().sort_values("contribution_margin")
     positive_store_hour_cells = int(store_hour.groupby(["store_id", "hour_ist"])["contribution_margin"].sum().gt(0).sum())
@@ -212,7 +223,7 @@ def build_report() -> Path:
             ["Decision metric", "Result", "Interpretation"],
             ["Observed night contribution", money(economics["night_contribution_margin"]), "Negative after variable costs, refund-margin reversal, and all enabled store-night costs."],
             ["Observed density", f"{economics['orders_per_store_hour']:.2f} orders/store-hour", f"Below the {economics['break_even_orders_per_store_hour']:.2f} break-even density."],
-            ["All-assigned offer ITT", f"{money(all_adjusted['estimate'], 2)} per randomized customer", f"95% CI {money(all_adjusted['ci_lower'], 2)} to {money(all_adjusted['ci_upper'], 2)}."],
+            ["Eligible offer ITT", f"{money(adjusted['estimate'], 2)} per assigned customer", f"95% CI {money(adjusted['ci_lower'], 2)} to {money(adjusted['ci_upper'], 2)}."],
             ["Offer night-demand effect", f"+{all_secondary['night_orders']['estimate']:.3f} orders/customer", f"95% CI +{all_secondary['night_orders']['ci_lower']:.3f} to +{all_secondary['night_orders']['ci_upper']:.3f}."],
         ], [4.0 * cm, 5.0 * cm, 8.0 * cm], st),
         Spacer(1, 0.6 * cm),
@@ -263,12 +274,18 @@ def build_report() -> Path:
         P("The final column names the exact executable query in sql/questions/. Run python -m sql.run_answers to execute all twelve against the regenerated marts; the answer table is rebuilt by src.build_marts.", st["small"]),
         PageBreak(),
         P("3. Randomized free-delivery experiment", st["h1"]),
-        P("The evaluation is assignment-based intention-to-treat. The full 42,000-customer randomized population is the broad commercial result. The 26,044-customer pre-launch-home-store population is a capacity-aligned sensitivity: eligibility is fixed before treatment and zero-order customers remain in every denominator.", st["body"]),
+        P("The evaluation is assignment-based intention-to-treat. The 26,044-customer pre-launch-home-store population is the capacity-aligned primary analysis: eligibility is fixed before treatment and zero-order customers remain in every denominator. The all-42,000 result is a sensitivity because fixed night-store cost is allocated only to customers with a pre-launch eligible home store; it is not fully loaded for everyone.", st["body"]),
         result_table([
-            ["Population", "Adjusted loaded-CM ITT (HC2)", "95% CI", "p-value"],
-            ["All 42,000 assigned", money(all_adjusted['estimate'], 2), f"{money(all_adjusted['ci_lower'], 2)} to {money(all_adjusted['ci_upper'], 2)}", f"{all_adjusted['p_value']:.4f}"],
-            ["26,044 pre-period eligible", money(adjusted['estimate'], 2), f"{money(adjusted['ci_lower'], 2)} to {money(adjusted['ci_upper'], 2)}", f"{adjusted['p_value']:.4f}"],
-        ], [4.1 * cm, 4.7 * cm, 6.1 * cm, 2.7 * cm], st),
+            ["Population", "Adjusted CM ITT (HC2)", "95% CI", "p-value", "Interpretation"],
+            ["26,044 eligible", money(adjusted['estimate'], 2), f"{money(adjusted['ci_lower'], 2)} to {money(adjusted['ci_upper'], 2)}", f"{adjusted['p_value']:.4f}", "Capacity-aligned primary"],
+            ["42,000 assigned", money(all_adjusted['estimate'], 2), f"{money(all_adjusted['ci_lower'], 2)} to {money(all_adjusted['ci_upper'], 2)}", f"{all_adjusted['p_value']:.4f}", "Partial cost-allocation sensitivity"],
+        ], [3.0 * cm, 3.2 * cm, 4.3 * cm, 1.8 * cm, 5.3 * cm], st),
+        result_table([
+            ["Assignment diagnostic", "Assigned free-delivery", "Control", "50/50 exact p"],
+            ["All 42,000 assigned", f"{randomization['all_assigned']['treated']:,}", f"{randomization['all_assigned']['control']:,}", f"{randomization['all_assigned']['srm_p_value']:.3f}"],
+            ["26,044 eligible", f"{randomization['eligible']['treated']:,}", f"{randomization['eligible']['control']:,}", f"{randomization['eligible']['srm_p_value']:.3f}"],
+        ], [5.0 * cm, 4.3 * cm, 4.0 * cm, 4.3 * cm], st),
+        P(f"The eligible ratio is a modest flag, not proof of failed randomization. City-specific eligible treatment/control counts and exact p-values: {eligible_city_summary}. Assignment is not associated with city (4x2 chi-square p={randomization['eligible']['city_assignment_chi_square_p_value']:.3f}). Verify assignment and eligibility records.", st["small"]),
         P(f"The recommendation is robust across both populations. {100 * all_assigned['night_orders_outside_eligibility_proxy_share']:.1f}% of observed night orders were placed outside the pre-period eligibility proxy, so eligibility must not be interpreted as proof of actual access.", st["body"]),
         result_table([
             ["All-assigned demand/value metric", "Control", "Free delivery", "Effect and significance"],
@@ -285,7 +302,7 @@ def build_report() -> Path:
             weekly_effects["estimate"].tolist(), weekly_effects["ci_lower"].tolist(), weekly_effects["ci_upper"].tolist(),
             "Weekly eligible-customer night-order ITT with 95% confidence intervals", "Effect in night orders per eligible assigned customer"
         ),
-        P(f"The weekly eligible ITT fell from {novelty['week_1_itt']['estimate']:.4f} in week 1 (95% CI {novelty['week_1_itt']['ci_lower']:.4f} to {novelty['week_1_itt']['ci_upper']:.4f}) to {novelty['week_8_itt']['estimate']:.4f} in week 8 (95% CI {novelty['week_8_itt']['ci_lower']:.4f} to {novelty['week_8_itt']['ci_upper']:.4f}). Treatment-by-week joint Wald p={novelty['joint_treatment_by_week_p_value']:.3g}. This is a novelty-fade signal, not proof of habit failure, because the subsidy was never withdrawn.", st["body"]),
+        P(f"The weekly eligible ITT fell from {novelty['week_1_itt']['estimate']:.4f} in week 1 (95% CI {novelty['week_1_itt']['ci_lower']:.4f} to {novelty['week_1_itt']['ci_upper']:.4f}) to {novelty['week_8_itt']['estimate']:.4f} in week 8 (95% CI {novelty['week_8_itt']['ci_lower']:.4f} to {novelty['week_8_itt']['ci_upper']:.4f}). Customer-clustered treatment-by-week joint Wald p={novelty['joint_treatment_by_week_p_value']:.3g} ({novelty['customer_clusters']:,} customer clusters). This is a novelty-fade signal, not proof of habit failure, because the subsidy was never withdrawn.", st["body"]),
         P("Exploratory launch DiD", st["h2"]),
         P("An exploratory store-level DiD estimates the night-enabled-store x post-launch difference in fully loaded all-day CM with store and calendar-week fixed effects. The estimate is not a stand-alone causal proof because stores were not randomized, there are 28 store clusters, demand can shift between nearby stores, and the short window overlaps seasonal events.", st["body"]),
         result_table([
@@ -318,15 +335,25 @@ def build_report() -> Path:
         P(f"Only {positive_store_hour_cells} of 64 store-hour cells are positive after allocated costs, and all {loss_making_stores} enabled stores are loss-making across their full four-hour operating window. Bengaluru is closest to break-even; Gurugram and Hyderabad concentrate most of the loss. Closing an unprofitable hour does not automatically improve profit because the nightly fixed store cost can remain while positive variable contribution is removed.", st["body"]),
         P("The fee and AOV figures are break-even arithmetic under observed mix, not demand forecasts. The dashboard simulator makes fee response and cost reduction explicit user inputs; it must not be used as evidence that a scenario will occur.", st["body"]),
         PageBreak(),
-        P("6. CFO memo", st["h1"]),
-        P("<b>Decision:</b> Do not expand the night footprint or keep blanket free delivery unchanged. Run a small, measured pilot in the strongest city-hour cells and make contribution—not order growth—the pass/fail test.", st["body"]),
-        P("<b>What the numbers say:</b> Across 56 nights, 16 enabled stores handled 29,343 orders and generated INR 714,893 in fully loaded losses—about INR 24 lost per night order. Stores averaged 8.19 orders per open store-hour; the supplied cost model needs 12.54 to break even.", st["body"]),
-        P("Free delivery brought 0.097 extra night orders per assigned customer, but reduced adjusted contribution by INR 7.23 per customer (95% CI: -INR 12.53 to -INR 1.93). Conversion and basket value did not show a reliable lift. There are encouraging signs: 85.7% of night customers ordered at night again, and 80.3% of night deliveries were on time. Those justify a better test, not ignoring the loss.", st["body"]),
-        P("We also checked whether night customers became stronger daytime customers. After adjusting for their pre-launch activity, their daytime-order change was 0.034 orders per customer lower than for customers who never ordered at night (95% CI: -0.089 to +0.022; p=0.234). That is no clear daytime spillover—and it is an association because night adoption was not randomized.", st["body"]),
-        P("<b>Next step:</b> For four weeks, test a limited set of better-performing store-hours against a paid-delivery or no-waiver comparison. Finance tracks fully loaded contribution per assigned customer and store-night; Operations tracks on-time delivery and refunds. Review weekly and keep the pilot small.", st["body"]),
-        P("<b>Scale only if</b> the controlled test shows positive fully loaded contribution with a confidence interval above zero while service and refund guardrails hold. The eligible experiment cohort has a sample-ratio diagnostic p-value of 0.0379; verify assignment and eligibility records. The launch comparison is observational, rider hours are missing, and hourly cost allocation does not prove that closing an hour saves that share of nightly cost.", st["body"]),
+        P("6. Bonus analyses | behavior beyond the experiment", st["h1"]),
+        P("These analyses are highlighted separately because they answer different questions from the randomized free-delivery ITT.", st["body"]),
+        result_table([
+            ["Bonus question", "Result", "What it means"],
+            ["Do night adopters order more in the day?", f"{bonus_daytime['adjusted_day_order_change_difference']:+.3f} day orders/customer (95% CI {bonus_daytime['ci_lower']:+.3f} to {bonus_daytime['ci_upper']:+.3f}; p={bonus_daytime['p_value']:.3f})", f"Adjusted association among {bonus_daytime['n_customers']:,} customers; no clear daytime lift detected."],
+            ["What was the four-week demand benchmark?", f"{bonus_forecast['forecast_total']:,.0f} orders; empirical 90% block range {bonus_forecast['range_lower_90']:,.0f}-{bonus_forecast['range_upper_90']:,.0f}", f"{bonus_forecast['forecast_start']} to {bonus_forecast['forecast_end']}; {bonus_forecast['selected_model']} selected by rolling-origin WAPE {bonus_forecast['rolling_origin_wape']:.1%}."],
+        ], [4.1 * cm, 6.3 * cm, 7.2 * cm], st),
+        P(f"Daytime spillover is observational: the 8-week night-adopter cohort ({bonus_daytime['night_adopters']:,} adopters) is selected after launch, and adjustment cannot remove unmeasured selection. The forecast is retrospective from the {bonus_forecast['data_cutoff']} cutoff, based on only {bonus_forecast['rolling_origins']} rolling validation blocks ({bonus_forecast['validation_days_with_overlap']} overlapping day errors); its empirical range is not a formal prediction interval or a current operating forecast.", st["body"]),
+        P("Notebook: analysis/night_owl_analysis.ipynb. Exported calculations: reports/bonus_daytime.json and reports/bonus_forecast.json.", st["small"]),
         PageBreak(),
-        P("7. Reproducibility, disclosure, and limitations", st["h1"]),
+        P("7. CFO memo", st["h1"]),
+        P("<b>Decision:</b> Do not expand the night footprint or keep blanket free delivery unchanged. Run a small, measured pilot in the strongest city-hour cells. Make contribution, not order growth, the pass/fail test.", st["body"]),
+        P("<b>What the numbers say:</b> Across 56 nights, 16 enabled stores handled 29,343 orders and generated INR 714,893 in fully loaded losses, about INR 24 lost per night order. Stores averaged 8.19 orders per open store-hour; the supplied cost model needs 12.54 to break even.", st["body"]),
+        P(f"In the capacity-aligned cohort, free delivery added {secondary['night_orders']['estimate']:.3f} night orders per customer but reduced adjusted contribution by {money(abs(adjusted['estimate']), 2)} (95% CI: {money(adjusted['ci_lower'], 2)} to {money(adjusted['ci_upper'], 2)}). Conversion and basket value did not show a reliable lift. There are encouraging signs: 85.7% of night customers ordered at night again, and 80.3% of night deliveries were on time. Those justify a better test, not ignoring the loss.", st["body"]),
+        P("We also checked whether night customers became stronger daytime customers. After adjusting for their pre-launch activity, their daytime-order change was 0.034 orders per customer lower than for customers who never ordered at night (95% CI: -0.089 to +0.022; p=0.234). There is no clear daytime spillover. This is an association because night adoption was not randomized.", st["body"]),
+        P("<b>Next step:</b> For four weeks, test a limited set of better-performing store-hours against a paid-delivery or no-waiver comparison. Finance tracks fully loaded contribution per assigned customer and store-night; Operations tracks on-time delivery and refunds. Review weekly and keep the pilot small.", st["body"]),
+        P(f"<b>Scale only if</b> a controlled test shows positive fully loaded contribution with a confidence interval above zero while service and refund guardrails hold. The full assignment ratio check is not flagged (p={randomization['all_assigned']['srm_p_value']:.3f}); the eligible subset is modestly flagged (p={randomization['eligible']['srm_p_value']:.3f}). No city-specific eligible ratio test is below .05 (city association p={randomization['eligible']['city_assignment_chi_square_p_value']:.3f}), but verify assignment and eligibility records. The all-assigned CM estimate ({money(all_adjusted['estimate'], 2)}) is only a partial fixed-cost-allocation sensitivity. The launch comparison is observational, rider hours are missing, and hourly cost allocation does not prove that closing an hour saves that share of nightly cost.", st["body"]),
+        PageBreak(),
+        P("8. Reproducibility, disclosure, and limitations", st["h1"]),
         P("Run make all (or the documented Windows module sequence) to rebuild cleaning, marts, economics, ITT, DiD, and tests; then run python -m sql.run_answers. The Streamlit application can generate derived marts from a clean deployment. Each answer query is individually versioned in sql/questions/.", st["body"]),
         P("AI tooling supported early code, documentation, and methodological checks. The project corrected an early zero-capable bootstrap p-value with a finite-sample adjustment, added the all-assigned population after the first eligible-only emphasis, and added conversion and AOV tests. The versioned pipeline produces the numerical results and must be reviewed by the project owner before submission. Key limitations: no rider working hours; launch DiD is exploratory; refund accounting differs between the specified Q6 formula and the decision metric; no customer targeting policy is claimed without held-out validation.", st["body"]),
     ])

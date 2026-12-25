@@ -11,7 +11,7 @@ Do not expand the night footprint or keep blanket free delivery unchanged. Run a
 
 The night shift is attracting customers, but the current model is not paying its way. Across 56 nights, 16 enabled stores handled **29,343 orders** and generated **INR 714,893 in fully loaded losses**. That is about **INR 24 lost per night order**. Stores averaged **8.19 orders per open store-hour**; the supplied cost model needs **12.54** to break even.
 
-Free delivery did bring more night orders: **0.097 extra per assigned customer**. But after adjustment, it reduced contribution by **INR 7.23 per customer** (95% CI: **-INR 12.53 to -INR 1.93**). More demand is not yet more profit; conversion and basket value did not show a reliable lift.
+In the capacity-aligned group—**26,044 customers** whose pre-launch home store was night-enabled—free delivery brought **0.094 extra night orders per customer**, but reduced adjusted contribution by **INR 9.31 per customer** (95% CI: **-INR 16.28 to -INR 2.33**; p=**0.009**). Conversion and basket value did not show a reliable lift. More demand is not yet more profit.
 
 There are encouraging signs: **85.7%** of customers who ordered at night came back for another night order, and **80.3%** of night deliveries were on time. Those are reasons to test a better offer, not reasons to ignore the loss.
 
@@ -25,4 +25,6 @@ For four weeks, test a limited set of better-performing store-hours against a pa
 
 ## What could make this call wrong
 
-The offer experiment’s eligible cohort has a sample-ratio diagnostic p-value of **0.0379**; verify assignment and eligibility records before relying on that subset. The launch comparison is observational, not randomized. Rider working hours are missing, and store-hour cost allocation is not proof that closing an hour saves that share of the nightly cost.
+The all-assigned 50/50 assignment check is reassuring (21,098 vs 20,902; p=**0.341**). The eligible subset is modestly imbalanced (13,190 vs 12,854; p=**0.038**), although no city-specific ratio test is below .05 and assignment is not associated with city (p=**0.634**). We adjusted for city and pre-period contribution, but should still verify assignment and eligibility records. The 42,000-customer estimate (INR -7.45; 95% CI -12.74 to -2.16) allocates fixed store-night cost only for customers with an eligible pre-launch home store; it is a partial-allocation sensitivity, not fully loaded for everyone. The launch comparison is observational, rider working hours are missing, and hourly cost allocation does not prove that closing an hour saves that share of the nightly cost.
+
+The weekly night-order effect fades from **+0.027** in week 1 to **-0.001** in week 8 (customer-clustered joint test p<**0.001**). That is a novelty-fade signal, not proof that a habit cannot form: the offer was never withdrawn.

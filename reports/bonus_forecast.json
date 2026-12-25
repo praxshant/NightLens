@@ -1,0 +1,13 @@
+{
+  "data_cutoff": "2026-11-22",
+  "forecast_start": "2026-11-23",
+  "forecast_end": "2026-12-20",
+  "selected_model": "seasonal_naive",
+  "forecast_total": 14152.0,
+  "range_lower_90": 13814.0,
+  "range_upper_90": 14408.0,
+  "rolling_origin_wape": 0.04114690001861851,
+  "rolling_origins": 3,
+  "holdout_days_per_origin": 14,
+  "validation_days_with_overlap": 42
+}

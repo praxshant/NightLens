@@ -6,6 +6,24 @@
     "control_eligible": 12854
   },
   "sample_ratio_test_p_value": 0.03790800592325412,
+  "randomization_diagnostics": {
+    "all_assigned": {
+      "n": 42000,
+      "treated": 21098,
+      "control": 20902,
+      "treated_share": 0.5023333333333333,
+      "srm_p_value": 0.34134940464451646,
+      "city_assignment_chi_square_p_value": 0.4924894781041237
+    },
+    "eligible": {
+      "n": 26044,
+      "treated": 13190,
+      "control": 12854,
+      "treated_share": 0.5064506220242666,
+      "srm_p_value": 0.03790800592325412,
+      "city_assignment_chi_square_p_value": 0.6335639219329126
+    }
+  },
   "balance_investigations": 0,
   "primary_unadjusted_itt_post_cm_loaded": {
     "treated_mean": 305.3235969618079,
@@ -18,12 +36,13 @@
     "n_control": 12854
   },
   "primary_adjusted_itt_hc2": {
-    "estimate": -8.917153990909775,
-    "standard_error_hc2": 3.5711836983733916,
-    "ci_lower": -15.916545421898174,
-    "ci_upper": -1.9177625599213757,
-    "p_value": 0.012525802686001423,
-    "r_squared": 0.22880741523404857
+    "estimate": -9.307992581662104,
+    "standard_error_hc2": 3.558527258211735,
+    "ci_lower": -16.282577845761168,
+    "ci_upper": -2.3334073175630383,
+    "p_value": 0.008904821172318897,
+    "r_squared": 0.23447646502420705,
+    "adjustment": "pre-period CM and city fixed effects; standardized over observed customers"
   },
   "secondary": {
     "night_orders": {
@@ -86,12 +105,13 @@
       "n_control": 20902
     },
     "primary_adjusted_itt_hc2": {
-      "estimate": -7.229057902391955,
-      "standard_error_hc2": 2.7039740358450866,
-      "ci_lower": -12.528749627779742,
-      "ci_upper": -1.9293661770041686,
-      "p_value": 0.007506565695836464,
-      "r_squared": 0.25864892855908306
+      "estimate": -7.450674842556425,
+      "standard_error_hc2": 2.7001510539874936,
+      "ci_lower": -12.74287366118978,
+      "ci_upper": -2.15847602392307,
+      "p_value": 0.005791561320373389,
+      "r_squared": 0.26093461217359637,
+      "adjustment": "pre-period CM and city fixed effects; standardized over observed customers"
     },
     "secondary": {
       "night_orders": {
@@ -171,8 +191,10 @@
       "n_treated": 13190,
       "n_control": 12854
     },
-    "joint_treatment_by_week_wald_statistic": 31.355107818398114,
-    "joint_treatment_by_week_p_value": 5.346304244245421e-05
+    "joint_treatment_by_week_wald_statistic": 41.134009785950596,
+    "joint_treatment_by_week_p_value": 7.630185484760618e-07,
+    "covariance": "customer-clustered",
+    "customer_clusters": 26044
   },
   "decision": "remove_or_restrict"
 }

@@ -67,8 +67,11 @@ def load_data() -> dict[str, object]:
         "break_even_city": pd.read_csv(REPORTS_DIR / "break_even_city.csv"),
         "break_even_store_hour": pd.read_csv(REPORTS_DIR / "break_even_store_hour.csv"),
         "answers": (REPORTS_DIR / "12_business_questions.md").read_text(encoding="utf-8"),
+        "assignment_city_balance": pd.read_csv(REPORTS_DIR / "experiment_assignment_city_balance.csv"),
         "audit": json.loads((PROCESSED_DIR / "data_audit.json").read_text(encoding="utf-8")),
         "experiment": json.loads((REPORTS_DIR / "experiment_results.json").read_text(encoding="utf-8")),
+        "bonus_daytime": json.loads((REPORTS_DIR / "bonus_daytime.json").read_text(encoding="utf-8")),
+        "bonus_forecast": json.loads((REPORTS_DIR / "bonus_forecast.json").read_text(encoding="utf-8")),
         "economics": json.loads((REPORTS_DIR / "economics_results.json").read_text(encoding="utf-8")),
         "launch": json.loads((REPORTS_DIR / "launch_did_results.json").read_text(encoding="utf-8")),
     }
@@ -189,7 +192,6 @@ with overview:
     economics = data["economics"]
     experiment = data["experiment"]
     adjusted = experiment["primary_adjusted_itt_hc2"]
-    all_adjusted = experiment["all_assigned_population"]["primary_adjusted_itt_hc2"]
     st.warning("Recommendation: do not scale the observed night operation or its blanket free-delivery offer. First close the store-hour contribution gap through a constrained, measured pilot.")
     metric_grid(
         [
@@ -206,7 +208,7 @@ with overview:
             ("Night contribution margin", money(economics["night_contribution_margin"]), "Fully loaded margin across all observed post-launch night operations."),
             ("Orders per store-hour", f"{economics['orders_per_store_hour']:.2f}", "Observed order density across enabled store-hours."),
             ("Break-even density", f"{economics['break_even_orders_per_store_hour']:.2f}", "Density needed if variable margin is unchanged."),
-            ("All-assigned free-delivery ITT", money(all_adjusted["estimate"]), "HC2-adjusted eight-week fully loaded CM per randomized customer."),
+            ("Eligible free-delivery ITT", money(adjusted["estimate"], 2), "Capacity-aligned, city/pre-period-adjusted CM per eligible assigned customer."),
         ]
     )
     left, right = st.columns(2)
@@ -223,6 +225,31 @@ with overview:
     st.markdown(
         "Observed night operations are loss-making after the fixed store-night cost. The randomized offer increased night orders, but its adjusted fully loaded contribution effect is negative with a confidence interval below zero. The launch DiD is exploratory and directionally negative; it supports caution rather than serving as stand-alone causal proof."
     )
+    st.subheader("Bonus analysis: beyond the offer experiment")
+    bonus_left, bonus_right = st.columns(2)
+    with bonus_left:
+        daytime = data["bonus_daytime"]
+        st.metric(
+            "Adjusted daytime change among night adopters",
+            f"{daytime['adjusted_day_order_change_difference']:+.3f} orders/customer",
+            help="Night adopters versus non-adopters, adjusted for pre-period behavior, city, and assignment.",
+        )
+        st.caption(
+            f"95% CI {daytime['ci_lower']:+.3f} to {daytime['ci_upper']:+.3f}; "
+            f"p={daytime['p_value']:.3f}. Observational only: night adoption was self-selected."
+        )
+    with bonus_right:
+        forecast = data["bonus_forecast"]
+        st.metric("Historical four-week night forecast", f"{forecast['forecast_total']:,.0f} orders")
+        st.caption(
+            f"{forecast['forecast_start']} to {forecast['forecast_end']}; "
+            f"empirical 90% block range {forecast['range_lower_90']:,.0f}-{forecast['range_upper_90']:,.0f}; "
+            f"rolling-origin WAPE {forecast['rolling_origin_wape']:.1%}."
+        )
+        st.warning(
+            f"Retrospective benchmark from the {forecast['data_cutoff']} data cutoff—not a current forecast. "
+            "The range uses only three validation blocks."
+        )
     weekly_view = view_orders.groupby("week_start", as_index=False).agg(
         orders=("order_id", "size"),
         gmv=("gmv", "sum"),
@@ -281,18 +308,31 @@ with experiment_tab:
     secondary = experiment["secondary"]
     all_population = experiment["all_assigned_population"]
     all_secondary = all_population["secondary"]
+    randomization = experiment["randomization_diagnostics"]
+    st.info(
+        f"Assignment checks: all 42,000 users {randomization['all_assigned']['treated']:,} treatment / "
+        f"{randomization['all_assigned']['control']:,} control (50/50 p={randomization['all_assigned']['srm_p_value']:.3f}); "
+        f"eligible users {randomization['eligible']['treated']:,} / {randomization['eligible']['control']:,} "
+        f"(p={randomization['eligible']['srm_p_value']:.3f}). Eligible assignment-by-city chi-square "
+        f"p={randomization['eligible']['city_assignment_chi_square_p_value']:.3f}; verify assignment and "
+        "eligibility records. This modest eligible-only flag is not, by itself, proof that randomization failed."
+    )
+    city_balance = data["assignment_city_balance"].loc[
+        data["assignment_city_balance"]["population"].eq("eligible")
+    ]
+    st.dataframe(city_balance, width="stretch", hide_index=True)
     metric_grid(
         [
             ("All randomized customers", f"{all_population['n']:,}", "Broader randomized-population robustness analysis."),
-            ("All-assigned adjusted ITT", money(all_population['primary_adjusted_itt_hc2']['estimate'], 2), "Fully loaded CM per randomized customer; HC2 adjusted."),
-            ("Eligible adjusted ITT", money(adjusted["estimate"], 2), "Capacity-aligned CM per pre-launch-home-store eligible customer; HC2 adjusted."),
+            ("Eligible adjusted ITT", money(adjusted["estimate"], 2), "Primary capacity-aligned CM per eligible customer; city/pre-CM-adjusted HC2."),
+            ("All-assigned sensitivity", money(all_population['primary_adjusted_itt_hc2']['estimate'], 2), "Partial fixed-cost allocation; not fully loaded for all randomized customers."),
             ("All-assigned night order lift", f"{all_secondary['night_orders']['estimate']:.3f}", "Incremental night orders per randomized customer."),
         ]
     )
     population_comparison = pd.DataFrame(
         [
-            {"Population": "All 42,000 assigned", "Adjusted CM ITT": all_population["primary_adjusted_itt_hc2"]["estimate"], "CI lower": all_population["primary_adjusted_itt_hc2"]["ci_lower"], "CI upper": all_population["primary_adjusted_itt_hc2"]["ci_upper"], "p-value": all_population["primary_adjusted_itt_hc2"]["p_value"]},
-            {"Population": "26,044 pre-period eligible", "Adjusted CM ITT": adjusted["estimate"], "CI lower": adjusted["ci_lower"], "CI upper": adjusted["ci_upper"], "p-value": adjusted["p_value"]},
+            {"Population": "26,044 eligible; capacity-aligned primary", "Adjusted CM ITT": adjusted["estimate"], "CI lower": adjusted["ci_lower"], "CI upper": adjusted["ci_upper"], "p-value": adjusted["p_value"], "Cost allocation": "Pre-launch eligible home-store cost"},
+            {"Population": "42,000 assigned; sensitivity", "Adjusted CM ITT": all_population["primary_adjusted_itt_hc2"]["estimate"], "CI lower": all_population["primary_adjusted_itt_hc2"]["ci_lower"], "CI upper": all_population["primary_adjusted_itt_hc2"]["ci_upper"], "p-value": all_population["primary_adjusted_itt_hc2"]["p_value"], "Cost allocation": "Eligible subset only; partial"},
         ]
     )
     st.dataframe(population_comparison, width="stretch", hide_index=True, column_config={"Adjusted CM ITT": st.column_config.NumberColumn(format="INR %,.2f"), "CI lower": st.column_config.NumberColumn(format="INR %,.2f"), "CI upper": st.column_config.NumberColumn(format="INR %,.2f"), "p-value": st.column_config.NumberColumn(format="%.4f")})
@@ -325,7 +365,13 @@ with experiment_tab:
     weekly_effects["week"] = "W" + weekly_effects["week_number"].astype(str)
     line_chart(weekly_effects, "week", ["estimate", "ci_lower", "ci_upper"], "Eligible weekly night-order ITT with 95% intervals", "Line chart of weekly eligible-customer night-order treatment effect and its confidence interval.")
     novelty = experiment["novelty"]
-    st.caption(f"Novelty diagnostic: ITT moves from {novelty['week_1_itt']['estimate']:.3f} in week 1 to {novelty['week_8_itt']['estimate']:.3f} in week 8; joint treatment-by-week Wald p={novelty['joint_treatment_by_week_p_value']:.3g}. This supports a fade pattern, not a claim about lasting habit because the offer was never withdrawn.")
+    st.caption(
+        f"Novelty diagnostic: ITT moves from {novelty['week_1_itt']['estimate']:.3f} in week 1 to "
+        f"{novelty['week_8_itt']['estimate']:.3f} in week 8; joint treatment-by-week Wald "
+        f"p={novelty['joint_treatment_by_week_p_value']:.3g} with customer-clustered standard errors "
+        f"({novelty['customer_clusters']:,} customer clusters). This supports a fade pattern, not a claim "
+        "about lasting habit because the offer was never withdrawn."
+    )
 
 with customers_tab:
     st.subheader("Customer behavior and the displacement check")

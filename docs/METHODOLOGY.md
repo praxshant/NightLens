@@ -38,20 +38,28 @@ The source lacks rider shift start/end data, so all unit economics are **orders 
 
 ## Randomized free-delivery experiment
 
-The primary analysis is assignment-based intention-to-treat (ITT). The broad commercial result includes **all 42,000 randomized customers**. A capacity-aligned sensitivity uses customers whose modal pre-launch store is night-enabled; that home store is determined without post-treatment behavior. Zero-order assigned customers stay in every denominator. The pre-launch eligibility proxy is not proof that a customer could actually access night delivery: 37.8% of observed night orders came from outside that proxy.
+The primary capacity-aligned analysis is assignment-based intention-to-treat (ITT) among customers whose modal pre-launch store is night-enabled; that home store is determined without post-treatment behavior. Zero-order assigned customers stay in every denominator. The pre-launch eligibility proxy is not proof that a customer could actually access night delivery: 37.8% of observed night orders came from outside that proxy.
 
-Primary outcome: eight-week all-day contribution margin per eligible assigned customer after allocation of the pre-specified enabled-store nightly fixed costs to eligible customers' pre-launch home store. This intentionally evaluates the offer against the capacity cost it is expected to use.
+Primary outcome: eight-week all-day contribution margin per eligible assigned customer after allocation of the pre-specified enabled-store nightly fixed costs to eligible customers' pre-launch home store. This intentionally evaluates the offer against the capacity cost it is expected to use. The all-42,000-customer estimate is a sensitivity only: fixed night-store cost is allocated only where an eligible pre-launch home store is observed, so it is not fully loaded for all assigned customers.
 
 Reported estimates:
 
 - unadjusted difference in means with Welch confidence interval;
-- covariate-adjusted OLS with pre-period CM and its treatment interaction, HC2 robust standard errors;
-- a sample-ratio test and standardized mean differences for balance diagnostics; and
+- OLS adjusted for pre-period contribution and city fixed effects, with a standardized treatment contrast and HC2 robust standard errors;
+- exact 50/50 sample-ratio tests for all assigned customers and the eligible subset, city-specific eligible counts/tests, a city-by-assignment chi-square check, and standardized mean differences for baseline balance; and
 - delivery-fee compliance as an implementation diagnostic only, never an exclusion rule.
 
-For the all-assigned population, the report also gives night-order frequency, night conversion (at least one night order), and customer-level night-AOV ratio-delta estimates with confidence intervals and p-values. Weekly eligible-customer effects include confidence intervals and a treatment-by-week joint Wald test. A late-period fade is evidence of a novelty pattern, not proof of habit formation or failure because the subsidy was never withdrawn.
+The full randomized population is near its intended 50/50 ratio (p=0.341). The eligible subset is modestly imbalanced (p=0.038); city-specific tests show no individual city flag, and assignment is not associated with city (chi-square p=0.634). This does not establish a cause for the subset imbalance; assignment and eligibility records should be verified. Baseline SMDs remain below 0.03.
+
+For the all-assigned population, the report also gives night-order frequency, night conversion (at least one night order), and customer-level night-AOV ratio-delta estimates with confidence intervals and p-values. Weekly eligible-customer effects include confidence intervals and a treatment-by-week joint Wald test with standard errors clustered by customer to account for repeated customer-week observations. A late-period fade is evidence of a novelty pattern, not proof of habit formation or failure because the subsidy was never withdrawn.
 
 Daytime and total order frequency are compared across assignment groups. Those estimates identify displacement attributable to the free-delivery offer, not necessarily cannibalisation caused by the night-launch decision.
+
+## Bonus analysis
+
+The daytime spillover comparison is observational: night adopters are selected using post-launch behavior. After adjustment for pre-period order activity, city, and assignment, the estimated difference in daytime-order change is -0.034 orders/customer (95% CI -0.089 to +0.022; p=0.234). This is no clear association, not a causal effect of night delivery.
+
+The four-week forecast is a retrospective benchmark after the dataset cutoff of 22 November 2026, not a current forecast. It selects a seasonal-naive model by three rolling 14-day holdouts; the 4.1% WAPE is based on 42 overlapping day-level errors, and its empirical 90% total range comes from only three validation blocks. Treat the 14,152-order projection and 13,814-14,408 range as directional, not a formal prediction interval.
 
 ## Exploratory launch DiD
 

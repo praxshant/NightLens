@@ -1,0 +1,8 @@
+{
+  "adjusted_day_order_change_difference": -0.03354648094031053,
+  "ci_lower": -0.08880317827353497,
+  "ci_upper": 0.021710216392913914,
+  "p_value": 0.23408605208387145,
+  "n_customers": 42000,
+  "night_adopters": 8968
+}
