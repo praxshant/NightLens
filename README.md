@@ -17,6 +17,7 @@ NightLens turns the Night Owl delivery launch data into a reproducible business 
 
 ## Deliverables
 
+- End-to-end analysis notebook: [`analysis/night_owl_analysis.ipynb`](analysis/night_owl_analysis.ipynb)
 - Live dashboard entry point: [`app/streamlit_app.py`](app/streamlit_app.py)
 - Competition-ready report PDF: [`output/pdf/NightLens_Competition_Report.pdf`](output/pdf/NightLens_Competition_Report.pdf)
 - Twelve verified answers: [`reports/12_business_questions.md`](reports/12_business_questions.md)

@@ -68,7 +68,7 @@ def run_launch_did() -> dict[str, object]:
 
 ## Observed operating result
 
-Post-launch night contribution margin, after variable costs, refund-margin reversal, and every enabled store-night fixed cost, was **INR {total_night_cm:,.2f}** across **{total_night_orders:,}** night orders. Under the stated decision rule, night delivery was **{result['night_decision'].replace('_', ' ')}** in this observed window.
+Post-launch night contribution margin, after variable costs, refund-margin reversal, and every enabled store-night fixed cost, was **INR {total_night_cm:,.2f}** across **{total_night_orders:,}** night orders. Under the stated decision rule, night delivery was **{result['night_decision'].replace('_', ' ')}**.
 
 ## Quasi-experimental context
 

@@ -2,7 +2,7 @@
 
 ## Observed operating result
 
-Post-launch night contribution margin, after variable costs, refund-margin reversal, and every enabled store-night fixed cost, was **INR -714,893.05** across **29,343** night orders. Under the stated decision rule, night delivery was **not viable in observed window** in this observed window.
+Post-launch night contribution margin, after variable costs, refund-margin reversal, and every enabled store-night fixed cost, was **INR -714,893.05** across **29,343** night orders. Under the stated decision rule, night delivery was **not viable in observed window**.
 
 ## Quasi-experimental context
 

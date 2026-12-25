@@ -1,19 +1,28 @@
-# CFO memo: Night Owl decision
+# CFO memo: Night Owl
 
-**Decision:** Do not scale the observed night-delivery footprint or its blanket free-delivery offer. Fund a constrained contribution-repair pilot instead.
+**To:** CFO
+**Subject:** Keep night delivery contained; fix the economics before expanding
 
-## What happened
+## Decision
 
-From 28 September through 22 November, 16 enabled stores generated 29,343 night orders and **INR -714,893** in fully loaded night contribution. Observed density was **8.19 orders per enabled store-hour**, below the **12.54** break-even density implied by the supplied cost sheet. The aggregate break-even gap is **4.35 orders per store-hour**; holding mix constant, it is equivalent to about **INR 24.36** more fee per night order or a directional **INR 110.74** AOV increase per order.
+Do not expand the night footprint or keep blanket free delivery unchanged. Run a small, measured pilot in the strongest city-hour cells and make contribution—not order growth—the pass/fail test.
 
-## What the experiment says
+## What the numbers say
 
-Across all 42,000 randomized customers, free delivery increased night orders by **0.0966 per assigned customer** but reduced covariate-adjusted fully loaded contribution by **INR 7.23 per customer** (95% CI: INR -12.53 to INR -1.93; p=0.0075). The capacity-aligned pre-period eligible sensitivity reached the same decision: night orders increased by **0.094** per eligible assigned customer (95% CI: 0.057 to 0.132), while fully loaded contribution fell **INR 8.92** (95% CI: INR -15.92 to INR -1.92). Night conversion and night AOV have no detected offer effect. The experiment found no detected daytime-order displacement attributable to the offer (difference -0.009; p=0.815), but that is not a test of launch-level cannibalisation.
+The night shift is attracting customers, but the current model is not paying its way. Across 56 nights, 16 enabled stores handled **29,343 orders** and generated **INR 714,893 in fully loaded losses**. That is about **INR 24 lost per night order**. Stores averaged **8.19 orders per open store-hour**; the supplied cost model needs **12.54** to break even.
 
-## Recommended next decision
+Free delivery did bring more night orders: **0.097 extra per assigned customer**. But after adjustment, it reduced contribution by **INR 7.23 per customer** (95% CI: **-INR 12.53 to -INR 1.93**). More demand is not yet more profit; conversion and basket value did not show a reliable lift.
 
-Run a limited pilot only in store-hour cells where observed variable margin and demand density are strongest. Pre-register a break-even guardrail, keep a paid-delivery control, and include a no-offer group. Do not treat the simulator as a forecast: every fee response, demand response, redistribution, and cost-saving assumption must be measured in the pilot.
+There are encouraging signs: **85.7%** of customers who ordered at night came back for another night order, and **80.3%** of night deliveries were on time. Those are reasons to test a better offer, not reasons to ignore the loss.
 
-## What would change the decision
+We also checked whether night customers became stronger daytime customers. After adjusting for their pre-launch activity, their daytime-order change was **0.034 orders per customer lower** than for customers who never ordered at night (95% CI: **-0.089 to +0.022**; p=**0.234**). That is no clear daytime spillover—and it is an association, because night adoption was not randomized.
 
-Scale only if the next controlled window shows a positive fully loaded contribution effect with a confidence interval that excludes zero on the favorable side, while service and refund guardrails remain within pre-specified thresholds. Otherwise, close or restrict the loss-making store-hour cells rather than broadening coverage.
+## Next step
+
+For four weeks, test a limited set of better-performing store-hours against a paid-delivery or no-waiver comparison. Finance should track fully loaded contribution per assigned customer and store-night; Operations should track on-time delivery and refunds. Keep the pilot small and review weekly.
+
+**Scale only if** the controlled test shows positive fully loaded contribution with a confidence interval above zero, while service and refund guardrails hold. Otherwise, stop the weakest cells rather than broadening the footprint.
+
+## What could make this call wrong
+
+The offer experiment’s eligible cohort has a sample-ratio diagnostic p-value of **0.0379**; verify assignment and eligibility records before relying on that subset. The launch comparison is observational, not randomized. Rider working hours are missing, and store-hour cost allocation is not proof that closing an hour saves that share of the nightly cost.

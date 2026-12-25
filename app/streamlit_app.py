@@ -49,8 +49,17 @@ def ensure_artifacts() -> None:
 @st.cache_data(show_spinner=False)
 def load_data() -> dict[str, object]:
     ensure_artifacts()
+    orders = pd.read_csv(PROCESSED_DIR / "orders_enriched.csv")
+    assignments = pd.read_csv(PROCESSED_DIR / "experiment_assignment_clean.csv")
+    orders = orders.merge(
+        assignments[["customer_id", "experiment_group"]],
+        on="customer_id",
+        how="left",
+        validate="many_to_one",
+    )
+    orders["experiment_group"] = orders["experiment_group"].fillna("unassigned")
     return {
-        "orders": pd.read_csv(PROCESSED_DIR / "orders_enriched.csv"),
+        "orders": orders,
         "store_hour": pd.read_csv(PROCESSED_DIR / "store_hour_pnl.csv"),
         "customers": pd.read_csv(PROCESSED_DIR / "customer_experiment.csv"),
         "event": pd.read_csv(REPORTS_DIR / "launch_event_contrast.csv"),
@@ -67,6 +76,16 @@ def load_data() -> dict[str, object]:
 
 def boolean(frame: pd.DataFrame, name: str) -> pd.Series:
     return frame[name].astype("string").str.casefold().eq("true")
+
+
+def hour_band(hour: int) -> str:
+    if hour < 4:
+        return "Night (00-03)"
+    if hour < 10:
+        return "Morning (04-09)"
+    if hour < 16:
+        return "Afternoon (10-15)"
+    return "Evening (16-23)"
 
 
 def money(value: float, decimals: int = 0) -> str:
@@ -119,6 +138,8 @@ data = load_data()
 orders = data["orders"]
 orders["is_post_launch"] = boolean(orders, "is_post_launch")
 orders["is_night"] = boolean(orders, "is_night")
+orders["on_time"] = boolean(orders, "on_time")
+orders["hour_band"] = orders["hour_ist"].map(hour_band)
 
 with st.sidebar:
     st.title("NightLens")
@@ -126,9 +147,15 @@ with st.sidebar:
     st.divider()
     cities = sorted(orders["city"].dropna().unique())
     selected_cities = st.multiselect("Cities", cities, default=cities, help="Filters descriptive and operational views. Causal estimates retain their pre-specified eligible population.")
+    hour_bands = ["Night (00-03)", "Morning (04-09)", "Afternoon (10-15)", "Evening (16-23)"]
+    selected_hour_bands = st.multiselect("Hour bands (IST)", hour_bands, default=hour_bands)
+    weeks = sorted(orders["week_start"].dropna().unique())
+    selected_weeks = st.multiselect("Weeks", weeks, default=weeks)
+    experiment_groups = sorted(orders["experiment_group"].dropna().unique())
+    selected_experiment_groups = st.multiselect("Experiment group", experiment_groups, default=experiment_groups)
     include_post = st.checkbox("Post-launch orders only", value=True)
     st.divider()
-    st.caption("Night is 00:00-03:59 IST. All monetary values are INR.")
+    st.caption("Night is 00:00-03:59 IST. Descriptive views use all selected filters; causal ITT remains on its pre-specified population. Currency: INR.")
     if st.button("Rebuild local artifacts", width="stretch", help="Rerun the reproducible cleaning and analysis pipeline."):
         clean_sources()
         build_marts()
@@ -139,8 +166,16 @@ with st.sidebar:
         st.rerun()
 
 view_orders = orders.loc[orders["city"].isin(selected_cities)].copy()
+view_orders = view_orders.loc[view_orders["hour_band"].isin(selected_hour_bands)]
+view_orders = view_orders.loc[view_orders["week_start"].isin(selected_weeks)]
+view_orders = view_orders.loc[view_orders["experiment_group"].isin(selected_experiment_groups)]
 if include_post:
     view_orders = view_orders.loc[view_orders["is_post_launch"]]
+active_order_counts = view_orders.groupby("customer_id").size()
+selected_repeat_rate = 100 * active_order_counts.ge(2).mean() if len(active_order_counts) else 0.0
+selected_on_time_rate = 100 * view_orders["on_time"].mean() if len(view_orders) else 0.0
+selected_aov = float(view_orders["gmv"].mean()) if len(view_orders) else 0.0
+selected_cm_per_order = float(view_orders["cm_loaded_order"].sum() / len(view_orders)) if len(view_orders) else 0.0
 
 st.title("NightLens")
 st.caption("Decision intelligence for the Night Owl delivery launch and free-delivery experiment")
@@ -156,6 +191,16 @@ with overview:
     adjusted = experiment["primary_adjusted_itt_hc2"]
     all_adjusted = experiment["all_assigned_population"]["primary_adjusted_itt_hc2"]
     st.warning("Recommendation: do not scale the observed night operation or its blanket free-delivery offer. First close the store-hour contribution gap through a constrained, measured pilot.")
+    metric_grid(
+        [
+            ("Delivered orders", f"{len(view_orders):,}", "Clean delivered orders in the selected filters."),
+            ("Gross GMV", money(float(view_orders["gmv"].sum())), "Selected delivered-order GMV before refunds."),
+            ("AOV", money(selected_aov, 2), "Average delivered GMV per selected order."),
+            ("Margin / order", money(selected_cm_per_order, 2), "Refund-adjusted contribution after allocated night-store cost."),
+            ("Repeat rate", f"{selected_repeat_rate:.2f}%", "Customers with 2+ selected orders among customers with at least one."),
+            ("On-time", f"{selected_on_time_rate:.2f}%", "Selected deliveries within the promised minutes."),
+        ]
+    )
     metric_grid(
         [
             ("Night contribution margin", money(economics["night_contribution_margin"]), "Fully loaded margin across all observed post-launch night operations."),
@@ -178,6 +223,24 @@ with overview:
     st.markdown(
         "Observed night operations are loss-making after the fixed store-night cost. The randomized offer increased night orders, but its adjusted fully loaded contribution effect is negative with a confidence interval below zero. The launch DiD is exploratory and directionally negative; it supports caution rather than serving as stand-alone causal proof."
     )
+    weekly_view = view_orders.groupby("week_start", as_index=False).agg(
+        orders=("order_id", "size"),
+        gmv=("gmv", "sum"),
+        contribution=("cm_loaded_order", "sum"),
+    )
+    weekly_view["aov"] = weekly_view["gmv"] / weekly_view["orders"]
+    weekly_view["cm_per_order"] = weekly_view["contribution"] / weekly_view["orders"]
+    st.subheader("Weekly trend within selected filters")
+    st.dataframe(weekly_view, width="stretch", hide_index=True)
+    with st.expander("Drill down to the latest matching orders"):
+        detail_columns = [
+            "order_id", "created_ist", "city", "store_id", "customer_id",
+            "experiment_group", "hour_band", "gmv", "discount", "delivery_fee",
+            "cm_loaded_order", "on_time",
+        ]
+        latest_orders = view_orders.sort_values("created_ist", ascending=False).loc[:, detail_columns].head(500)
+        st.caption(f"Showing the latest {len(latest_orders):,} matching rows, up to 500.")
+        st.dataframe(latest_orders, width="stretch", hide_index=True)
 
 with profitability:
     st.subheader("Store x hour unit economics")
